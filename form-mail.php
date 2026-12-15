@@ -1,3 +1,132 @@
+<?php
+
+// Production error handling
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+// HTTP request method validation
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit('Method Not Allowed');
+}
+
+// Form source validation
+$form_source = $_POST['form_source'] ?? '';
+
+if (!in_array($form_source, ['contact', 'cv-download'], true)) {
+    http_response_code(400);
+    exit('Invalid Form Source');
+}
+
+// Enquiry reason validation
+$reason = $_POST['reason'] ?? '';
+
+$allowed_reasons = [
+    'contact' => [
+        'downloadCV',
+        'consultancy',
+        'agile',
+        'contract',
+        'general'
+    ],
+    'cv-download' => [
+        'downloadCV'
+    ]
+];
+
+if (!in_array($reason, $allowed_reasons[$form_source], true)) {
+    http_response_code(400);
+    exit('Invalid Enquiry Reason');
+}
+
+// Form-specific field validation
+$common_fields = [
+    'form_source',
+    'enquiry_code',
+    'first-name',
+    'last-name',
+    'company',
+    'email',
+    'reason'
+];
+
+$form_fields = [
+    'contact' => [
+        'telephone',
+        'free-text'
+    ],
+    'cv-download' => [
+        'specific-role',
+        'role-details'
+    ]
+];
+
+$allowed_fields = array_merge(
+    $common_fields,
+    $form_fields[$form_source]
+);
+
+// Reject unexpected fields and invalid data types
+foreach ($_POST as $field => $value) {
+    if (!in_array($field, $allowed_fields, true) ||
+        !is_string($value)) {
+        http_response_code(400);
+        exit('Invalid Form Data');
+    }
+}
+
+// Validate common required fields
+$required_fields = [
+    'first-name',
+    'last-name',
+    'email'
+];
+
+foreach ($required_fields as $field) {
+    if (!isset($_POST[$field]) ||
+        trim($_POST[$field]) === '') {
+        http_response_code(400);
+        exit('Missing Required Form Data');
+    }
+}
+
+// Conditional role information validation
+$specific_role = '';
+$role_details = '';
+
+if ($form_source === 'cv-download') {
+
+    $specific_role = $_POST['specific-role'] ?? '';
+    $role_details = trim($_POST['role-details'] ?? '');
+
+    // Validate Yes/No selection
+    if (!in_array($specific_role, ['yes', 'no'], true)) {
+        http_response_code(400);
+        exit('Invalid Specific Role Selection');
+    }
+
+    // Validate conditional role details
+    if ($specific_role === 'yes') {
+
+        if ($role_details === '') {
+            http_response_code(400);
+            exit('Missing Role Details');
+        }
+
+        if (mb_strlen($role_details, 'UTF-8') > 250) {
+            http_response_code(400);
+            exit('Role Details Exceed Maximum Length');
+        }
+
+    } else {
+        $role_details = '';
+    }
+}
+
+?>
 <!doctype html>
 <html>
 <head>
@@ -92,9 +221,6 @@
             
 
             <?php
-            ini_set('display_errors', 1);
-            ini_set('display_startup_errors', 1);
-            error_reporting(E_ALL);
 
            use PHPMailer\PHPMailer\PHPMailer;
            use PHPMailer\PHPMailer\Exception;
@@ -110,10 +236,16 @@
 
            /* echo "mail-config.php loaded<br>"; */
 
+
+
             if(isset($_POST['email'])) {
 
-                // Honeypot check
-                if (isset($_POST['enquiry_code']) && trim($_POST['enquiry_code']) !== '') {
+                // Honeypot validation
+                if (
+                    !isset($_POST['enquiry_code']) ||
+                    !is_string($_POST['enquiry_code']) ||
+                    trim($_POST['enquiry_code']) !== ''
+                ) {
                     exit;
                 }
                  
@@ -139,7 +271,7 @@
                  
                 $first_name = $_POST['first-name']; // required
                 $last_name = $_POST['last-name']; // required
-                $company = $_POST['company']; // not required
+                $company = $_POST['company'] ?? ''; // not required
                 $telephone = $_POST['telephone'] ?? ''; // not required
                 $email_from = $_POST['email']; // required
                 $reason = $_POST['reason']; // required
@@ -173,20 +305,53 @@
                 if(strlen($error_message) > 0) {
                   died($error_message);
                 }
-                $email_message = "Form details below.\n\n";
-                 
-                function clean_string($string) {
-                  $bad = array("content-type","bcc:","to:","cc:","href");
-                  return str_replace($bad,"",$string);
-                }
-                 
-                $email_message .= "First Name: ".clean_string($first_name)."\n";
-                $email_message .= "Last Name: ".clean_string($last_name)."\n";
-                $email_message .= "Company: ".clean_string($company)."\n";
-                $email_message .= "Telephone: ".clean_string($telephone)."\n";
-                $email_message .= "Email: ".clean_string($email_from)."\n";
-                $email_message .= "Reason: ".clean_string($reason)."\n";
-                $email_message .= "Free text: ".clean_string($comments)."\n";
+               // Construct email notification
+
+               $form_names = [
+                   'contact' => 'Contact Form',
+                   'cv-download' => 'CV Download Form'
+               ];
+
+               $reason_names = [
+                   'downloadCV' => 'CV Download Request',
+                   'consultancy' => 'Consultancy Enquiry',
+                   'agile' => 'Project Delivery or Agile Support',
+                   'contract' => 'Contract or Freelance Opportunity',
+                   'general' => 'General Enquiry'
+               ];
+
+               $email_message = "Website form submission\n\n";
+
+               $email_message .= "Form Source: ".$form_names[$form_source]."\n";
+               $email_message .= "Reason: ".$reason_names[$reason]."\n\n";
+
+               $email_message .= "Contact Details\n";
+               $email_message .= "------------------------------\n";
+               $email_message .= "First Name: ".$first_name."\n";
+               $email_message .= "Last Name: ".$last_name."\n";
+               $email_message .= "Company: ".$company."\n";
+               $email_message .= "Email: ".$email_from."\n";
+
+               // Contact form information
+               if ($form_source === 'contact') {
+
+                   $email_message .= "Telephone: ".$telephone."\n\n";
+                   $email_message .= "Additional Information\n";
+                   $email_message .= "------------------------------\n";
+                   $email_message .= $comments."\n";
+               }
+
+               // CV Download form information
+               if ($form_source === 'cv-download') {
+
+                   $email_message .= "\nRole Information\n";
+                   $email_message .= "------------------------------\n";
+                   $email_message .= "Specific Role: ".ucfirst($specific_role)."\n";
+
+                   if ($specific_role === 'yes') {
+                       $email_message .= "Role Details: ".$role_details."\n";
+                   }
+               }
                  
                  
             // create PHPMailer email
@@ -210,17 +375,33 @@
                 // Reply-to visitor
                 $mail->addReplyTo($email_from, $first_name . ' ' . $last_name);
 
-                // Content
+                // Content and character encoding
+                $mail->CharSet  = 'UTF-8';
+                $mail->Encoding = 'base64';
                 $mail->isHTML(false);
-                $mail->Subject = $email_subject;
-                $mail->Body    = $email_message;
+                $mail->Subject  = $email_subject;
+                $mail->Body     = $email_message;
 
                 $mail->send();
 
             } catch (Exception $e) {
 
-                echo "<h3>Mail sending failed</h3>";
-                echo "<p>Mailer Error: {$mail->ErrorInfo}</p>";
+                // Record technical error in the server log
+                error_log('Website form mail error: ' . $mail->ErrorInfo);
+
+                // Display a user-friendly error message
+                echo "<h3>Unable to process your request</h3>";
+                echo "<p>Unfortunately, your submission could not be processed at this time.</p>";
+                echo "<p>Please try again later or contact me directly at ";
+                echo "<a href='mailto:info@mike-speight.co.uk'>info@mike-speight.co.uk</a>.</p>";
+
+                // Return to the originating form
+                $return_page = ($form_source === 'cv-download')
+                    ? 'cv-download.html'
+                    : 'contact.html';
+
+                echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
+
                 exit;
             }
             ?>
