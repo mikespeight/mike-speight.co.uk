@@ -1,5 +1,8 @@
 <?php
 
+// Enable output buffering
+ob_start();
+
 // Production error handling
 ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
@@ -11,6 +14,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
     exit('Method Not Allowed');
+}
+
+// Honeypot validation
+if (
+    !isset($_POST['enquiry_code']) ||
+    !is_string($_POST['enquiry_code']) ||
+    trim($_POST['enquiry_code']) !== ''
+) {
+    http_response_code(400);
+    exit;
 }
 
 // Form source validation
@@ -229,52 +242,30 @@ if ($form_source === 'cv-download') {
            require 'scripts/PHPMailer/src/PHPMailer.php';
            require 'scripts/PHPMailer/src/SMTP.php';
 
-           /* echo "form-mail.php loaded<br>";
-           echo "PHPMailer files loaded<br>"; */
+
 
            $config = require __DIR__ . '/Private/mail-config.php';
 
-           /* echo "mail-config.php loaded<br>"; */
 
 
 
-            if(isset($_POST['email'])) {
 
-                // Honeypot validation
-                if (
-                    !isset($_POST['enquiry_code']) ||
-                    !is_string($_POST['enquiry_code']) ||
-                    trim($_POST['enquiry_code']) !== ''
-                ) {
-                    exit;
-                }
+
+
+
                  
-               $email_to = "info@mike-speight.co.uk";
-                 
-                $email_subject = "Website Enquiry - mike-speight.co.uk";
+
                  
                  
-                function died($error) {
-                    // your error code can go here
-                    echo "<p>We are very sorry, but there were error(s) found with the form you submitted.</p> ";
-                    echo "<p>These errors appear below.</p><br />";
-                    echo $error."<br /><br />";
-                    echo "<p>Please go back and fix these errors.</p><br />";
-                    echo "<a class='backBtn' href='contact.html'>Back</a>";
-                    die();
-                }
+
                  
-                // validation expected data exists
-                if(!isset($_POST['first-name']) || !isset($_POST['last-name']) || !isset($_POST['email']) || !isset($_POST['reason'])) {
-                    died('We are sorry, but there appears to be a problem with the form you submitted.');       
-                }
+
                  
                 $first_name = $_POST['first-name']; // required
                 $last_name = $_POST['last-name']; // required
                 $company = $_POST['company'] ?? ''; // not required
                 $telephone = $_POST['telephone'] ?? ''; // not required
                 $email_from = $_POST['email']; // required
-                $reason = $_POST['reason']; // required
 
                 if ($reason == "downloadCV") {
                     $email_subject = "CV Download Request - " . $first_name . " " . $last_name;
@@ -284,7 +275,14 @@ if ($form_source === 'cv-download') {
 
                 $comments = $_POST['free-text'] ?? ''; // not required
                  
+                // Initialise submission error handling
+                $submission_error = false;
                 $error_message = "";
+
+                // Identify the originating form
+                $return_page = ($form_source === 'cv-download')
+                    ? 'cv-download.html'
+                    : 'contact.html';
 
                 $email_exp = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/';
 
@@ -292,7 +290,7 @@ if ($form_source === 'cv-download') {
                   $error_message .= 'The Email Address you entered does not appear to be valid.<br />';
                 }
 
-                $string_exp = "/^[A-Za-z .'-]+$/";
+                $string_exp = "/\A(?=.*\p{L})[\p{L}\p{M} .'’\p{Pd}]+\z/u";
 
                 if(!preg_match($string_exp,$first_name)) {
                   $error_message .= 'The First Name you entered does not appear to be valid.<br />';
@@ -302,9 +300,22 @@ if ($form_source === 'cv-download') {
                   $error_message .= 'The Last Name you entered does not appear to be valid.<br />';
                 }
 
-                if(strlen($error_message) > 0) {
-                  died($error_message);
+                // Display validation errors
+                if ($error_message !== '') {
+
+                    $submission_error = true;
+                    http_response_code(422);
+
+                    echo "<h3>Please check your submission</h3>";
+                    echo "<p>There are errors in the information you submitted:</p>";
+                    echo "<p>".$error_message."</p>";
+                    echo "<p>Please return to the form and correct these errors.</p>";
+                    echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
                 }
+
+                // Process valid submissions only
+                if (!$submission_error) {
+
                // Construct email notification
 
                $form_names = [
@@ -359,6 +370,9 @@ if ($form_source === 'cv-download') {
 
             try {
 
+                $mail->CharSet  = 'UTF-8';
+                $mail->Encoding = 'base64';
+
                 // SMTP configuration
                 $mail->isSMTP();
                 $mail->Host       = 'smtp.hostinger.com';
@@ -375,59 +389,64 @@ if ($form_source === 'cv-download') {
                 // Reply-to visitor
                 $mail->addReplyTo($email_from, $first_name . ' ' . $last_name);
 
-                // Content and character encoding
-                $mail->CharSet  = 'UTF-8';
-                $mail->Encoding = 'base64';
+                // Email content
                 $mail->isHTML(false);
                 $mail->Subject  = $email_subject;
                 $mail->Body     = $email_message;
 
                 $mail->send();
 
-            } catch (Exception $e) {
+           } catch (Exception $e) {
 
-                // Record technical error in the server log
-                error_log('Website form mail error: ' . $mail->ErrorInfo);
+               $submission_error = true;
+               http_response_code(500);
 
-                // Display a user-friendly error message
-                echo "<h3>Unable to process your request</h3>";
-                echo "<p>Unfortunately, your submission could not be processed at this time.</p>";
-                echo "<p>Please try again later or contact me directly at ";
-                echo "<a href='mailto:info@mike-speight.co.uk'>info@mike-speight.co.uk</a>.</p>";
+               // Record technical error in the server log
+               error_log('Website form mail error: ' . $mail->ErrorInfo);
 
-                // Return to the originating form
-                $return_page = ($form_source === 'cv-download')
-                    ? 'cv-download.html'
-                    : 'contact.html';
+               // Display a user-friendly error message
+               echo "<h3>Unable to process your request</h3>";
+               echo "<p>Unfortunately, your submission could not be processed at this time.</p>";
+               echo "<p>Please try again later or contact me directly at ";
+               echo "<a href='mailto:info@mike-speight.co.uk'>info@mike-speight.co.uk</a>.</p>";
 
-                echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
+               echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
+           }
+           }
+           ?>
 
-                exit;
+            <?php
+
+            // Display confirmation for successful submissions only
+            if (!$submission_error) {
+
+                if ($reason == "downloadCV") {
+                    echo "<h3>Thank you. Your CV download is ready.</h3>";
+                    echo "<p>You can download my latest CV using the link below.</p>";
+                    echo "<p><a class='button' href='documents/mike-speight-cv.pdf' target='_blank'>Download Mike Speight CV</a></p>";
+
+                } elseif ($reason == "consultancy") {
+                    echo "<p>Thank you for your consultancy enquiry. I will review your message and respond as soon as possible.</p>";
+
+                } elseif ($reason == "agile") {
+                    echo "<p>Thank you for your enquiry regarding project delivery or Agile support. I will review your message and respond as soon as possible.</p>";
+
+                } elseif ($reason == "contract") {
+                    echo "<p>Thank you for your contract or freelance enquiry. I will review the details and respond as soon as possible.</p>";
+
+                } elseif ($reason == "general") {
+                    echo "<p>Thank you for your message. I will respond as soon as possible.</p>";
+
+                } else {
+                    echo "<p>Thank you for your enquiry. I will respond as soon as possible.</p>";
+                }
             }
             ?>
 
-            <?php 
-              if ($reason == "downloadCV") {
-                  echo "<h3>Thank you. Your CV download is ready.</h3>";
-                  echo "<p>You can download my latest CV using the link below.</p>";
-                  echo "<p><a class='button' href='documents/mike-speight-cv.pdf' target='_blank'>Download Mike Speight CV</a></p>";
-              } elseif ($reason == "consultancy") {
-                  echo "<p>Thank you for your consultancy enquiry. I will review your message and respond as soon as possible.</p>";
-              } elseif ($reason == "agile") {
-                  echo "<p>Thank you for your enquiry regarding project delivery or Agile support. I will review your message and respond as soon as possible.</p>";
-              } elseif ($reason == "contract") {
-                  echo "<p>Thank you for your contract or freelance enquiry. I will review the details and respond as soon as possible.</p>";
-              } elseif ($reason == "general") {
-                  echo "<p>Thank you for your message. I will respond as soon as possible.</p>";
-              } else {
-                  echo "<p>Thank you for your enquiry. I will respond as soon as possible.</p>";
-              }
-            ?>
+             
 
              
-            <!-- place your own success html below -->
-             
-            <!--<p>Thank you for contacting us. We will be in touch with you very soon.</p>-->
+
             <ul>
               <li class="button-row">
                 <a id="backBtn" class="backBtn" href="index.html">
@@ -488,8 +507,8 @@ if ($form_source === 'cv-download') {
 </body>
 </html>
 <?php
-}
-die();
+// Flush the output buffer
+ob_end_flush();
 ?>
  
 
