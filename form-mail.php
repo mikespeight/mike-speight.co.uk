@@ -141,9 +141,6 @@ if ($form_source === 'cv-download') {
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-    <meta content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=yes"
-        name="viewport">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Mike Speight | Senior IT Consultant & Agile Delivery Professional</title>
     <meta name="description"
@@ -234,6 +231,7 @@ if ($form_source === 'cv-download') {
 
             <?php
 
+            // PHPMailer dependencies and configuration
             use PHPMailer\PHPMailer\PHPMailer;
             use PHPMailer\PHPMailer\Exception;
 
@@ -243,13 +241,15 @@ if ($form_source === 'cv-download') {
 
             $config = require __DIR__ . '/Private/mail-config.php';
 
+            // Assign submitted form values
             $first_name = $_POST['first-name']; // required
             $last_name = $_POST['last-name']; // required
             $company = $_POST['company'] ?? ''; // not required
             $telephone = $_POST['telephone'] ?? ''; // not required
             $email_from = $_POST['email']; // required
 
-            if ($reason == "downloadCV") {
+            // Construct email subject
+            if ($reason === "downloadCV") {
                 $email_subject = "CV Download Request - " . $first_name . " " . $last_name;
             } else {
                 $email_subject = "Website Enquiry - " . $first_name . " " . $last_name;
@@ -265,7 +265,7 @@ if ($form_source === 'cv-download') {
             $return_page = ($form_source === 'cv-download')
                 ? 'cv-download.html'
                 : 'contact.html';
-
+            // Validate email address and contact names
             $email_exp = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/';
 
             if (!preg_match($email_exp, $email_from)) {
@@ -296,6 +296,7 @@ if ($form_source === 'cv-download') {
 
             // Process valid submissions only
             if (!$submission_error) {
+
                 // Construct email notification
 
                 $form_names = [
@@ -342,10 +343,12 @@ if ($form_source === 'cv-download') {
                     }
                 }
 
-                // create PHPMailer email
+                // Initialise PHPMailer
                 $mail = new PHPMailer(true);
 
                 try {
+
+                    // Character encoding
                     $mail->CharSet = 'UTF-8';
                     $mail->Encoding = 'base64';
 
@@ -358,7 +361,7 @@ if ($form_source === 'cv-download') {
                     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                     $mail->Port = 587;
 
-                    // Sender & recipient
+                    // Configure sender and recipient
                     $mail->setFrom('info@mike-speight.co.uk', 'Mike Speight Website');
                     $mail->addAddress('info@mike-speight.co.uk');
 
@@ -387,23 +390,20 @@ if ($form_source === 'cv-download') {
                     echo "<p><a class='backBtn' href='" . $return_page . "'>Back to form</a></p>";
                 }
             }
-            ?>
-
-            <?php
 
             // Display confirmation for successful submissions only
             if (!$submission_error) {
-                if ($reason == "downloadCV") {
+                if ($reason === "downloadCV") {
                     echo "<h3>Thank you. Your CV download is ready.</h3>";
                     echo "<p>You can download my latest CV using the link below.</p>";
                     echo "<p><a class='button' href='documents/mike-speight-cv.pdf' target='_blank'>Download Mike Speight CV</a></p>";
-                } elseif ($reason == "consultancy") {
+                } elseif ($reason === "consultancy") {
                     echo "<p>Thank you for your consultancy enquiry. I will review your message and respond as soon as possible.</p>";
-                } elseif ($reason == "agile") {
+                } elseif ($reason === "agile") {
                     echo "<p>Thank you for your enquiry regarding project delivery or Agile support. I will review your message and respond as soon as possible.</p>";
-                } elseif ($reason == "contract") {
+                } elseif ($reason === "contract") {
                     echo "<p>Thank you for your contract or freelance enquiry. I will review the details and respond as soon as possible.</p>";
-                } elseif ($reason == "general") {
+                } elseif ($reason === "general") {
                     echo "<p>Thank you for your message. I will respond as soon as possible.</p>";
                 } else {
                     echo "<p>Thank you for your enquiry. I will respond as soon as possible.</p>";
@@ -460,27 +460,12 @@ if ($form_source === 'cv-download') {
         </footer>
     </section>
 </div>
-<script>
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r;
-        i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date();
-        a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0];
-        a.async = 1;
-        a.src = g;
-        m.parentNode.insertBefore(a, m)
-    })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
 
-    ga('create', 'UA-8402917-5', 'mike-speight.co.uk');
-    ga('send', 'pageview');
-
-</script>
 
 </body>
 </html>
 <?php
+
 // Flush the output buffer
 ob_end_flush();
 ?>
