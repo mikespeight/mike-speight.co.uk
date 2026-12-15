@@ -181,6 +181,7 @@
 
             <p>All form fields marked with a * are required!</p>
             <form id="contactForm" name="contact-form" action="form-mail.php" method="post">
+                <input type="hidden" name="form_source" value="contact">
                 <fieldset>
                     <ul>
                         <li class="form-row hp-field" aria-hidden="true">
@@ -208,17 +209,21 @@
                             <input type="email" name="email" id="email" placeholder="Email Address *" value="" required />
                         </li>
                         <li class="form-row">
-                            <ul class="checkboxGroup">
-                                <li class="group"><input name="reason" id="downloadCV" type="radio" value="downloadCV" checked /><label for="downloadCV">Download Mike's latest CV</label></li>
-                                <li class="group"><input name="reason" id="consultancy" type="radio" value="consultancy" /><label for="consultancy">Consultancy or advisory enquiry</label></li>
-                                <li class="group"><input name="reason" id="agile" type="radio" value="agile" /><label for="agile">Project delivery or Agile support</label></li>
-                                <li class="group"><input name="reason" id="contract" type="radio" value="contract"/><label for="contract">Contract or freelance opportunity</label></li>
-                                <li class="group"><input name="reason" id="general" type="radio" value="general" /><label for="general">General enquiry</label></li>
-                            </ul>
+                            <fieldset class="reason-group">
+                                <legend>Reason for contacting me *</legend>
+                                <ul class="checkboxGroup">
+                                    <li class="group"><input name="reason" id="downloadCV" type="radio" value="downloadCV" required /><label for="downloadCV">Download Mike's latest CV</label></li>
+                                    <li class="group"><input name="reason" id="consultancy" type="radio" value="consultancy" /><label for="consultancy">Consultancy or advisory enquiry</label></li>
+                                    <li class="group"><input name="reason" id="agile" type="radio" value="agile" /><label for="agile">Project delivery or Agile support</label></li>
+                                    <li class="group"><input name="reason" id="contract" type="radio" value="contract"/><label for="contract">Contract or freelance opportunity</label></li>
+                                    <li class="group"><input name="reason" id="general" type="radio" value="general" /><label for="general">General enquiry</label></li>
+                                </ul>
+                            </fieldset>
+
                         </li>
                         <li class="form-row">
                             <label for="free-text">Additional Information:</label>
-                            <textarea id="free-text" name="free-text" placeholder="Addition Information" value=""></textarea>
+                            <textarea id="free-text" name="free-text" placeholder="Additional Information" value=""></textarea>
                         </li>
                         <li class="button-row">
                             <button id="submit" type="submit">Submit</button>

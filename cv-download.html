@@ -130,32 +130,65 @@
                 <section id="downloadForm">
                     <form id="cvDownloadForm" name="cv-download-form" action="form-mail.php" method="post">
                         <input type="hidden" name="reason" value="downloadCV">
+                        <input type="hidden" name="form_source" value="cv-download">
                         <fieldset>
                             <ul>
+
                                 <li class="form-row hp-field" aria-hidden="true">
                                     <label for="enquiry_code">Enquiry code</label>
                                     <input type="text" id="enquiry_code" name="enquiry_code" tabindex="-1" autocomplete="off">
                                 </li>
+
                                 <li class="form-row">
                                     <label for="first-name" >First name:</label>
                                     <input id="first-name" name="first-name" type="text" placeholder="First name *" value="" required />
                                 </li>
+
                                 <li class="form-row">
                                     <label for="last-name">Last name:</label>
                                     <input id="last-name" name="last-name" type="text" placeholder="Last Name *" value="" required />
                                 </li>
+
                                 <li class="form-row">
                                     <label for="company">Company:</label>
                                     <input id="company" name="company" type="text" placeholder="Company Name" value="" />
                                 </li>
+
                                 <li class="form-row">
                                     <label for="email">Email:</label>
                                     <input type="email" name="email" id="email" placeholder="Email Address *" value="" required />
                                 </li>
+
+                                <li class="form-row">
+                                    <fieldset class="reason-group">
+                                        <legend>Do you have a specific role in mind? *</legend>
+
+                                        <ul class="checkboxGroup">
+                                            <li class="group"><input type="radio" name="specific-role" id="role-yes" value="yes" required /><label for="role-yes">Yes</label></li>
+                                            <li class="group"><input type="radio" name="specific-role" id="role-no" value="no" /><label for="role-no">No</label></li>
+                                        </ul>
+                                    </fieldset>
+                                </li>
+
+                                <li class="form-row" id="role-details-row" hidden>
+                                    <label for="role-details">
+                                        Job title or brief description of the role * (max. 250 characters)
+                                    </label>
+
+                                    <input type="text"
+                                           id="role-details"
+                                           name="role-details"
+                                           placeholder="Job title or brief description of the role *"
+                                           maxlength="250"
+                                           disabled />
+                                </li>
+
                                 <li class="button-row">
                                     <button id="submit" type="submit">Submit</button>
                                 </li>
+
                             </ul>
+
                         </fieldset>
                     </form>
                 </section>
@@ -197,7 +230,37 @@
             </footer>
         </section>
     </div>
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
 
+		const roleYes = document.getElementById('role-yes');
+		const roleDetailsRow = document.getElementById('role-details-row');
+		const roleDetails = document.getElementById('role-details');
+
+		const roleOptions = document.querySelectorAll(
+			'input[name="specific-role"]'
+		);
+
+		function updateRoleDetails() {
+
+			const hasSpecificRole = roleYes.checked;
+
+			roleDetailsRow.hidden = !hasSpecificRole;
+			roleDetails.disabled = !hasSpecificRole;
+			roleDetails.required = hasSpecificRole;
+
+			if (!hasSpecificRole) {
+				roleDetails.value = '';
+			}
+		}
+
+		roleOptions.forEach(function (option) {
+			option.addEventListener('change', updateRoleDetails);
+		});
+
+		updateRoleDetails();
+	});
+</script>
 </body>
 
 
