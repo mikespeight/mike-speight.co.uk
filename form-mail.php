@@ -111,7 +111,6 @@ $specific_role = '';
 $role_details = '';
 
 if ($form_source === 'cv-download') {
-
     $specific_role = $_POST['specific-role'] ?? '';
     $role_details = trim($_POST['role-details'] ?? '');
 
@@ -123,7 +122,6 @@ if ($form_source === 'cv-download') {
 
     // Validate conditional role details
     if ($specific_role === 'yes') {
-
         if ($role_details === '') {
             http_response_code(400);
             exit('Missing Role Details');
@@ -133,7 +131,6 @@ if ($form_source === 'cv-download') {
             http_response_code(400);
             exit('Role Details Exceed Maximum Length');
         }
-
     } else {
         $role_details = '';
     }
@@ -145,20 +142,22 @@ if ($form_source === 'cv-download') {
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <!--<meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-    <meta content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=yes" name="viewport">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=yes"
+        name="viewport">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Mike Speight | Senior IT Consultant & Agile Delivery Professional</title>
-    <meta name="description" content="Contact Mike Speight regarding IT consultancy, Agile delivery, Scrum, UX/UI architecture, SEO, digital strategy and contract or consultancy opportunities.">
+    <meta name="description"
+        content="Contact Mike Speight regarding IT consultancy, Agile delivery, Scrum, UX/UI architecture, SEO, digital strategy and contract or consultancy opportunities.">
 
     <link type="image/x-icon" href="assets/images/favicon.ico?" rel="icon">
 
     <!-- Google webmaster tools meta tag DO NOT REMOVE -->
-    <meta name="google-site-verification" content="DFziy1QnQYQdvfn4rC4yOmOuS1_naBC15bHg29oLLJ8" />
+    <meta name="google-site-verification" content="DFziy1QnQYQdvfn4rC4yOmOuS1_naBC15bHg29oLLJ8"/>
 
-    <link href="css/styles.css" rel="stylesheet" />
-    <link href="css/animate.css" rel="stylesheet" />
-    <link href="css/flexslider.css" rel="stylesheet" />
-    <link href="css/jquery.sidr.light.css" rel="stylesheet" />
+    <link href="css/styles.css" rel="stylesheet"/>
+    <link href="css/animate.css" rel="stylesheet"/>
+    <link href="css/flexslider.css" rel="stylesheet"/>
+    <link href="css/jquery.sidr.light.css" rel="stylesheet"/>
 
     <script type="text/javascript" src="scripts/jquery-1.10.2.js"></script>
     <script type="text/javascript" src="scripts/jquery-ui-1.10.2/jquery-ui-1.10.2.custom.js"></script>
@@ -174,7 +173,8 @@ if ($form_source === 'cv-download') {
 <div id="page-wrapper">
     <div id="top-menu-bar">
         <nav>
-            <a href="/" class="logo"><span class="first">mike-</span><span class="second">speight</span><span class="third">.co.uk</span></a>
+            <a href="/" class="logo"><span class="first">mike-</span><span class="second">speight</span><span
+                    class="third">.co.uk</span></a>
             <ul class="main-nav">
                 <li class="menu-item">
                     <span><a href="/">Home</a></span>
@@ -193,8 +193,9 @@ if ($form_source === 'cv-download') {
     </div>
     <div id="fixed-menu">
         <nav>
-            <a href="/" class="logo"><span class="first">mike-</span><span class="second">speight</span><span class="third">.co.uk</span></a>
-                <span id="menu-switch"><a><i class="icon icon-reorder"></i></a></span>
+            <a href="/" class="logo"><span class="first">mike-</span><span class="second">speight</span><span
+                    class="third">.co.uk</span></a>
+            <span id="menu-switch"><a><i class="icon icon-reorder"></i></a></span>
             <ul class="main-nav">
                 <li class="menu-item">
                     <span><a href="/">Home</a></span>
@@ -231,273 +232,246 @@ if ($form_source === 'cv-download') {
     <section id="container">
         <section class="main" id="contactContent">
 
-            
-
             <?php
 
-           use PHPMailer\PHPMailer\PHPMailer;
-           use PHPMailer\PHPMailer\Exception;
+            use PHPMailer\PHPMailer\PHPMailer;
+            use PHPMailer\PHPMailer\Exception;
 
-           require 'scripts/PHPMailer/src/Exception.php';
-           require 'scripts/PHPMailer/src/PHPMailer.php';
-           require 'scripts/PHPMailer/src/SMTP.php';
+            require 'scripts/PHPMailer/src/Exception.php';
+            require 'scripts/PHPMailer/src/PHPMailer.php';
+            require 'scripts/PHPMailer/src/SMTP.php';
 
+            $config = require __DIR__ . '/Private/mail-config.php';
 
+            $first_name = $_POST['first-name']; // required
+            $last_name = $_POST['last-name']; // required
+            $company = $_POST['company'] ?? ''; // not required
+            $telephone = $_POST['telephone'] ?? ''; // not required
+            $email_from = $_POST['email']; // required
 
-           $config = require __DIR__ . '/Private/mail-config.php';
+            if ($reason == "downloadCV") {
+                $email_subject = "CV Download Request - " . $first_name . " " . $last_name;
+            } else {
+                $email_subject = "Website Enquiry - " . $first_name . " " . $last_name;
+            }
 
+            $comments = $_POST['free-text'] ?? ''; // not required
 
+            // Initialise submission error handling
+            $submission_error = false;
+            $error_message = "";
 
+            // Identify the originating form
+            $return_page = ($form_source === 'cv-download')
+                ? 'cv-download.html'
+                : 'contact.html';
 
+            $email_exp = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/';
 
+            if (!preg_match($email_exp, $email_from)) {
+                $error_message .= 'The Email Address you entered does not appear to be valid.<br />';
+            }
 
+            $string_exp = "/\A(?=.*\p{L})[\p{L}\p{M} .'’\p{Pd}]+\z/u";
 
+            if (!preg_match($string_exp, $first_name)) {
+                $error_message .= 'The First Name you entered does not appear to be valid.<br />';
+            }
 
-                 
+            if (!preg_match($string_exp, $last_name)) {
+                $error_message .= 'The Last Name you entered does not appear to be valid.<br />';
+            }
 
-                 
-                 
+            // Display validation errors
+            if ($error_message !== '') {
+                $submission_error = true;
+                http_response_code(422);
 
-                 
+                echo "<h3>Please check your submission</h3>";
+                echo "<p>There are errors in the information you submitted:</p>";
+                echo "<p>" . $error_message . "</p>";
+                echo "<p>Please return to the form and correct these errors.</p>";
+                echo "<p><a class='backBtn' href='" . $return_page . "'>Back to form</a></p>";
+            }
 
-                 
-                $first_name = $_POST['first-name']; // required
-                $last_name = $_POST['last-name']; // required
-                $company = $_POST['company'] ?? ''; // not required
-                $telephone = $_POST['telephone'] ?? ''; // not required
-                $email_from = $_POST['email']; // required
+            // Process valid submissions only
+            if (!$submission_error) {
+                // Construct email notification
 
-                if ($reason == "downloadCV") {
-                    $email_subject = "CV Download Request - " . $first_name . " " . $last_name;
-                } else {
-                    $email_subject = "Website Enquiry - " . $first_name . " " . $last_name;
+                $form_names = [
+                    'contact' => 'Contact Form',
+                    'cv-download' => 'CV Download Form'
+                ];
+
+                $reason_names = [
+                    'downloadCV' => 'CV Download Request',
+                    'consultancy' => 'Consultancy Enquiry',
+                    'agile' => 'Project Delivery or Agile Support',
+                    'contract' => 'Contract or Freelance Opportunity',
+                    'general' => 'General Enquiry'
+                ];
+
+                $email_message = "Website form submission\n\n";
+
+                $email_message .= "Form Source: " . $form_names[$form_source] . "\n";
+                $email_message .= "Reason: " . $reason_names[$reason] . "\n\n";
+
+                $email_message .= "Contact Details\n";
+                $email_message .= "------------------------------\n";
+                $email_message .= "First Name: " . $first_name . "\n";
+                $email_message .= "Last Name: " . $last_name . "\n";
+                $email_message .= "Company: " . $company . "\n";
+                $email_message .= "Email: " . $email_from . "\n";
+
+                // Contact form information
+                if ($form_source === 'contact') {
+                    $email_message .= "Telephone: " . $telephone . "\n\n";
+                    $email_message .= "Additional Information\n";
+                    $email_message .= "------------------------------\n";
+                    $email_message .= $comments . "\n";
                 }
 
-                $comments = $_POST['free-text'] ?? ''; // not required
-                 
-                // Initialise submission error handling
-                $submission_error = false;
-                $error_message = "";
+                // CV Download form information
+                if ($form_source === 'cv-download') {
+                    $email_message .= "\nRole Information\n";
+                    $email_message .= "------------------------------\n";
+                    $email_message .= "Specific Role: " . ucfirst($specific_role) . "\n";
 
-                // Identify the originating form
-                $return_page = ($form_source === 'cv-download')
-                    ? 'cv-download.html'
-                    : 'contact.html';
-
-                $email_exp = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/';
-
-                if(!preg_match($email_exp,$email_from)) {
-                  $error_message .= 'The Email Address you entered does not appear to be valid.<br />';
+                    if ($specific_role === 'yes') {
+                        $email_message .= "Role Details: " . $role_details . "\n";
+                    }
                 }
 
-                $string_exp = "/\A(?=.*\p{L})[\p{L}\p{M} .'’\p{Pd}]+\z/u";
+                // create PHPMailer email
+                $mail = new PHPMailer(true);
 
-                if(!preg_match($string_exp,$first_name)) {
-                  $error_message .= 'The First Name you entered does not appear to be valid.<br />';
-                }
+                try {
+                    $mail->CharSet = 'UTF-8';
+                    $mail->Encoding = 'base64';
 
-                if(!preg_match($string_exp,$last_name)) {
-                  $error_message .= 'The Last Name you entered does not appear to be valid.<br />';
-                }
+                    // SMTP configuration
+                    $mail->isSMTP();
+                    $mail->Host = 'smtp.hostinger.com';
+                    $mail->SMTPAuth = true;
+                    $mail->Username = $config['smtp_user'];
+                    $mail->Password = $config['smtp_pass'];
+                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                    $mail->Port = 587;
 
-                // Display validation errors
-                if ($error_message !== '') {
+                    // Sender & recipient
+                    $mail->setFrom('info@mike-speight.co.uk', 'Mike Speight Website');
+                    $mail->addAddress('info@mike-speight.co.uk');
 
+                    // Reply-to visitor
+                    $mail->addReplyTo($email_from, $first_name . ' ' . $last_name);
+
+                    // Email content
+                    $mail->isHTML(false);
+                    $mail->Subject = $email_subject;
+                    $mail->Body = $email_message;
+
+                    $mail->send();
+                } catch (Exception $e) {
                     $submission_error = true;
-                    http_response_code(422);
+                    http_response_code(500);
 
-                    echo "<h3>Please check your submission</h3>";
-                    echo "<p>There are errors in the information you submitted:</p>";
-                    echo "<p>".$error_message."</p>";
-                    echo "<p>Please return to the form and correct these errors.</p>";
-                    echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
+                    // Record technical error in the server log
+                    error_log('Website form mail error: ' . $mail->ErrorInfo);
+
+                    // Display a user-friendly error message
+                    echo "<h3>Unable to process your request</h3>";
+                    echo "<p>Unfortunately, your submission could not be processed at this time.</p>";
+                    echo "<p>Please try again later or contact me directly at ";
+                    echo "<a href='mailto:info@mike-speight.co.uk'>info@mike-speight.co.uk</a>.</p>";
+
+                    echo "<p><a class='backBtn' href='" . $return_page . "'>Back to form</a></p>";
                 }
-
-                // Process valid submissions only
-                if (!$submission_error) {
-
-               // Construct email notification
-
-               $form_names = [
-                   'contact' => 'Contact Form',
-                   'cv-download' => 'CV Download Form'
-               ];
-
-               $reason_names = [
-                   'downloadCV' => 'CV Download Request',
-                   'consultancy' => 'Consultancy Enquiry',
-                   'agile' => 'Project Delivery or Agile Support',
-                   'contract' => 'Contract or Freelance Opportunity',
-                   'general' => 'General Enquiry'
-               ];
-
-               $email_message = "Website form submission\n\n";
-
-               $email_message .= "Form Source: ".$form_names[$form_source]."\n";
-               $email_message .= "Reason: ".$reason_names[$reason]."\n\n";
-
-               $email_message .= "Contact Details\n";
-               $email_message .= "------------------------------\n";
-               $email_message .= "First Name: ".$first_name."\n";
-               $email_message .= "Last Name: ".$last_name."\n";
-               $email_message .= "Company: ".$company."\n";
-               $email_message .= "Email: ".$email_from."\n";
-
-               // Contact form information
-               if ($form_source === 'contact') {
-
-                   $email_message .= "Telephone: ".$telephone."\n\n";
-                   $email_message .= "Additional Information\n";
-                   $email_message .= "------------------------------\n";
-                   $email_message .= $comments."\n";
-               }
-
-               // CV Download form information
-               if ($form_source === 'cv-download') {
-
-                   $email_message .= "\nRole Information\n";
-                   $email_message .= "------------------------------\n";
-                   $email_message .= "Specific Role: ".ucfirst($specific_role)."\n";
-
-                   if ($specific_role === 'yes') {
-                       $email_message .= "Role Details: ".$role_details."\n";
-                   }
-               }
-                 
-                 
-            // create PHPMailer email
-            $mail = new PHPMailer(true);
-
-            try {
-
-                $mail->CharSet  = 'UTF-8';
-                $mail->Encoding = 'base64';
-
-                // SMTP configuration
-                $mail->isSMTP();
-                $mail->Host       = 'smtp.hostinger.com';
-                $mail->SMTPAuth   = true;
-                $mail->Username = $config['smtp_user'];
-                $mail->Password = $config['smtp_pass'];
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-                $mail->Port       = 587;
-
-                // Sender & recipient
-                $mail->setFrom('info@mike-speight.co.uk', 'Mike Speight Website');
-                $mail->addAddress('info@mike-speight.co.uk');
-
-                // Reply-to visitor
-                $mail->addReplyTo($email_from, $first_name . ' ' . $last_name);
-
-                // Email content
-                $mail->isHTML(false);
-                $mail->Subject  = $email_subject;
-                $mail->Body     = $email_message;
-
-                $mail->send();
-
-           } catch (Exception $e) {
-
-               $submission_error = true;
-               http_response_code(500);
-
-               // Record technical error in the server log
-               error_log('Website form mail error: ' . $mail->ErrorInfo);
-
-               // Display a user-friendly error message
-               echo "<h3>Unable to process your request</h3>";
-               echo "<p>Unfortunately, your submission could not be processed at this time.</p>";
-               echo "<p>Please try again later or contact me directly at ";
-               echo "<a href='mailto:info@mike-speight.co.uk'>info@mike-speight.co.uk</a>.</p>";
-
-               echo "<p><a class='backBtn' href='".$return_page."'>Back to form</a></p>";
-           }
-           }
-           ?>
+            }
+            ?>
 
             <?php
 
             // Display confirmation for successful submissions only
             if (!$submission_error) {
-
                 if ($reason == "downloadCV") {
                     echo "<h3>Thank you. Your CV download is ready.</h3>";
                     echo "<p>You can download my latest CV using the link below.</p>";
                     echo "<p><a class='button' href='documents/mike-speight-cv.pdf' target='_blank'>Download Mike Speight CV</a></p>";
-
                 } elseif ($reason == "consultancy") {
                     echo "<p>Thank you for your consultancy enquiry. I will review your message and respond as soon as possible.</p>";
-
                 } elseif ($reason == "agile") {
                     echo "<p>Thank you for your enquiry regarding project delivery or Agile support. I will review your message and respond as soon as possible.</p>";
-
                 } elseif ($reason == "contract") {
                     echo "<p>Thank you for your contract or freelance enquiry. I will review the details and respond as soon as possible.</p>";
-
                 } elseif ($reason == "general") {
                     echo "<p>Thank you for your message. I will respond as soon as possible.</p>";
-
                 } else {
                     echo "<p>Thank you for your enquiry. I will respond as soon as possible.</p>";
                 }
             }
             ?>
 
-             
-
-             
-
             <ul>
-              <li class="button-row">
-                <a id="backBtn" class="backBtn" href="index.html">
-                    <i class="icon icon-home"></i>Home
-                </a>
-              </li>
+                <li class="button-row">
+                    <a id="backBtn" class="backBtn" href="index.html">
+                        <i class="icon icon-home"></i>Home
+                    </a>
+                </li>
             </ul>
 
-            
         </section>
         <section id="social-links">
 
-                    <ul>
-                        <li>
-                            <a href="https://x.com/Mike_Speight" target="_blank" title="Visit me on X" class="x"><h4>X</h4>
-                                <span><i class="icon-social fa-brands fa-x-twitter"></i></span>
-                            </a>
-                        </li>
+            <ul>
+                <li>
+                    <a href="https://x.com/Mike_Speight" target="_blank" title="Visit me on X" class="x"><h4>X</h4>
+                        <span><i class="icon-social fa-brands fa-x-twitter"></i></span>
+                    </a>
+                </li>
 
-                        <li>
-                            <a href="https://www.facebook.com/mike.speight.14" target="_blank" title="Visit me on Facebook" class="facebook"><h4>facebook</h4>
-                                <span><i class="icon-social icon-facebook"></i></span></a>
-                        </li>
+                <li>
+                    <a href="https://www.facebook.com/mike.speight.14" target="_blank" title="Visit me on Facebook"
+                        class="facebook"><h4>facebook</h4>
+                        <span><i class="icon-social icon-facebook"></i></span></a>
+                </li>
 
-                        <li>
-                            <a href="https://www.linkedin.com/in/mikespeight/" target="_blank" title="Visit me on Linkedin" class="linkedin"><h4>linkedin</h4>
-                                <span><i class="icon-social icon-linkedin"></i></span></a>
-                        </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/mikespeight/" target="_blank" title="Visit me on Linkedin"
+                        class="linkedin"><h4>linkedin</h4>
+                        <span><i class="icon-social icon-linkedin"></i></span></a>
+                </li>
 
-                        <li>
-                            <a href="https://www.instagram.com/mikespeight3453/" target="_blank" title="Visit my Instagram profile" class="instagram"><h4>Instagram</h4>
-                                <span><i class="icon-social fa-brands fa-instagram"></i></span></a>
-                        </li>
+                <li>
+                    <a href="https://www.instagram.com/mikespeight3453/" target="_blank"
+                        title="Visit my Instagram profile" class="instagram"><h4>Instagram</h4>
+                        <span><i class="icon-social fa-brands fa-instagram"></i></span></a>
+                </li>
 
-                        <li>
-                            <a href="mailto:info@mike-speight.co.uk?subject=enquiry from portfolio" class="mail"><h4>mail</h4>
-                                <span><i class="icon-social icon-envelope"></i></span></a>
-                        </li>
-                    </ul>
+                <li>
+                    <a href="mailto:info@mike-speight.co.uk?subject=enquiry from portfolio" class="mail"><h4>mail</h4>
+                        <span><i class="icon-social icon-envelope"></i></span></a>
+                </li>
+            </ul>
 
-                </section>
+        </section>
         <footer>
-            <p>Mike Speight - <span>Senior IT Consultant & Digital Delivery Professional</span> - &copy; <span id="copy" style="font-size:100%; color: #333;"></span> mike-speight.co.uk</p>
+            <p>Mike Speight - <span>Senior IT Consultant & Digital Delivery Professional</span> - &copy; <span id="copy"
+                    style="font-size:100%; color: #333;"></span> mike-speight.co.uk</p>
         </footer>
     </section>
 </div>
 <script>
-    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-            m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+    (function (i, s, o, g, r, a, m) {
+        i['GoogleAnalyticsObject'] = r;
+        i[r] = i[r] || function () {
+            (i[r].q = i[r].q || []).push(arguments)
+        }, i[r].l = 1 * new Date();
+        a = s.createElement(o),
+            m = s.getElementsByTagName(o)[0];
+        a.async = 1;
+        a.src = g;
+        m.parentNode.insertBefore(a, m)
+    })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
 
     ga('create', 'UA-8402917-5', 'mike-speight.co.uk');
     ga('send', 'pageview');
@@ -510,5 +484,5 @@ if ($form_source === 'cv-download') {
 // Flush the output buffer
 ob_end_flush();
 ?>
- 
+
 
