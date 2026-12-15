@@ -344,6 +344,34 @@ body.update .cv-download-btn:hover {
 
 }
 
+#downloadForm {
+  .form-row {
+    ul.checkboxGroup {
+      li {
+        width: 15%;
+      }
+    }
+  }
+  .reason-group {
+    font-size: 1rem;
+    line-height: 1.6;
+
+    legend,
+    label {
+      font-size: inherit;
+    }
+  }
+}
+
+#downloadForm #role-details-row {
+  label {
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+}
+
 /* =========================================
    Portfolio Info Popup Styling
    ========================================= */

@@ -1184,19 +1184,23 @@ li:hover.Conchango .img {
   padding: 0 20px;
 }
 
-#contactForm {
+#contactForm,
+#downloadForm {
   padding: 0 20px;
 }
-#contactForm .form-row {
+#contactForm .form-row,
+#downloadForm .form-row {
   margin: 20px 0;
   clear: left;
   width: 100%;
 }
-#contactForm .form-row label {
+#contactForm .form-row label,
+#downloadForm .form-row label {
   display: none;
   padding: 3px 0;
 }
-#contactForm .form-row input {
+#contactForm .form-row input,
+#downloadForm .form-row input {
   padding: 5px;
   font-family: OpenSans-Light;
   font-size: 12px;
@@ -1211,7 +1215,8 @@ li:hover.Conchango .img {
   width: 75%;
   border: 1px solid #c6c6c6;
 }
-#contactForm .form-row textarea {
+#contactForm .form-row textarea,
+#downloadForm .form-row textarea {
   padding: 5px;
   font-family: OpenSans-Light;
   font-size: 12px;
@@ -1226,20 +1231,24 @@ li:hover.Conchango .img {
   width: 75%;
   border: 1px solid #c6c6c6;
 }
-#contactForm .form-row ul.checkboxGroup {
+#contactForm .form-row ul.checkboxGroup,
+#downloadForm .form-row ul.checkboxGroup {
   clear: left;
   overflow: hidden;
   width: 75%;
 }
-#contactForm .form-row ul.checkboxGroup li {
+#contactForm .form-row ul.checkboxGroup li,
+#downloadForm .form-row ul.checkboxGroup li {
   width: 50%;
   float: left;
 }
-#contactForm .form-row ul.checkboxGroup li label {
+#contactForm .form-row ul.checkboxGroup li label,
+#downloadForm .form-row ul.checkboxGroup li label {
   display: inline-block;
   width: 75%;
 }
-#contactForm .form-row ul.checkboxGroup li input[type=radio] {
+#contactForm .form-row ul.checkboxGroup li input[type=radio],
+#downloadForm .form-row ul.checkboxGroup li input[type=radio] {
   width: auto;
   margin-right: 10px;
   box-shadow: none;
@@ -1965,6 +1974,24 @@ body.update .cv-download-btn:hover {
   box-shadow: 3px 3px 5px 0px rgba(50, 50, 50, 0.5);
   width: 75%;
   border: 1px solid #c6c6c6;
+}
+
+#downloadForm .form-row ul.checkboxGroup li {
+  width: 15%;
+}
+#downloadForm .reason-group {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+#downloadForm .reason-group legend,
+#downloadForm .reason-group label {
+  font-size: inherit;
+}
+
+#downloadForm #role-details-row label {
+  font-size: 1rem;
+  display: block;
+  margin-bottom: 8px;
 }
 
 /* =========================================
