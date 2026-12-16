@@ -48,9 +48,9 @@
     <link rel="icon" type="image/x-icon" href="./../assets/images/favicon.ico">
 
     <!-- CSS -->
-    <link href="../css/styles.css?v=20260620c" rel="stylesheet">
+    <link href="../css/styles.css" rel="stylesheet">
     <link href="../css/animate.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
     <link href="../css/flexslider.css" rel="stylesheet">
     <link href="../css/jquery.sidr.light.css" rel="stylesheet">
 
@@ -317,7 +317,17 @@
 
             <div class="project-back">
                 <a href="../portfolio.html">
-                    <i class="fa-solid fa-arrow-left"></i>
+                    <svg width="16" height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false">
+                        <path d="M20 12H4M11 5L4 12L11 19"/>
+                    </svg>
                     Back to Portfolio
                 </a>
             </div>
@@ -328,8 +338,14 @@
 
             <ul>
                 <li>
-                    <a href="https://x.com/Mike_Speight" target="_blank" title="Visit me on X" class="X"><h4>X</h4>
-                        <span><i class="icon-social fa-brands fa-x-twitter"></i></span>
+                    <a href="https://x.com/Mike_Speight" target="_blank" title="Visit me on X" class="x"><h4>X</h4>
+                        <span>
+                                <i class="icon-social icon-x">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933zm-1.29 19.49h2.039L6.488 3.24H4.3z"/>
+                                    </svg>
+                                </i>
+                            </span>
                     </a>
                 </li>
 
@@ -345,7 +361,7 @@
 
                 <li>
                     <a href="https://www.instagram.com/mikespeight3453/" target="_blank" title="Visit my Instagram profile" class="instagram"><h4>Instagram</h4>
-                        <span><i class="icon-social fa-brands fa-instagram"></i></span></a>
+                        <span><i class="icon-social icon-instagram"></i></span></a>
                 </li>
 
                 <li>
@@ -357,19 +373,9 @@
         </section>
 
         <footer>
-
-            <p>
-                Mike Speight -
-                <span>
-                    Senior IT Consultant &
-                    Digital Delivery Professional
-                </span>
-                -
-                &copy;
-                <span id="copy"></span>
-                mike-speight.co.uk
-            </p>
-
+            <p>Mike Speight - <span>Senior IT Consultant &amp; Digital Delivery Professional</span></p>
+            <p>&copy; <span id="copy"></span> Mike Speight. All rights reserved.</p>
+            <p>Designed and developed by <a href="https://digitaldirection.co.uk/" target="_blank" rel="noopener">Digital Direction</a>.</p>
         </footer>
 
     </section>
