@@ -299,39 +299,66 @@ html.os-iPad #fixed-menu nav .logo {
 }
 
 #social-links {
-  width:100%;
-  margin:20px auto;
+  width: 100%;
+  margin: 20px auto;
   text-align: center;
+
   ul {
-    width:100%;
-    text-align: center;
-    overflow: hidden;
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+
     li {
-      float:left;
-      width:20%;
+      flex: 1 1 20%;
+      min-width: 0;
+
       a {
+        display: block;
         text-decoration: none;
         text-transform: uppercase;
         font-family: $open-sans-light;
-        color:#333;
-        span {
-          display: inline-block;
-          width:34px;
-          height:34px;
-          background-color: transparent;
-        }
+        color: #333;
+
         h4 {
           color: $white;
+          font-size: 12px;
+          font-weight: bold;
+          line-height: 20px;
+          margin-bottom: 5px;
         }
-      }
-      a:hover {
+
         span {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          background-color: transparent;
+
           i {
-            color:$dk-orange;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+          }
+
+          .icon-x svg {
+            display: block;
+            width: 1em;
+            height: 1em;
           }
         }
-        h4 {
-          color:#333333;
+
+        &:hover,
+        &:focus {
+          span i {
+            color: $dk-orange;
+          }
+
+          h4 {
+            color: #333;
+          }
         }
       }
     }
@@ -349,18 +376,37 @@ html.os-iPad #fixed-menu nav .logo {
   }
   footer {
     background-color: $dk-orange-bg;
-    height:60px;
     margin-top: 30px;
-    p{
-      line-height: 60px;
+    padding: 20px;
+    color: $dk-txt;
+
+    p {
+      line-height: 1.5;
       font-family: $open-sans-light;
-      text-transform: uppercase;
       font-weight: bold;
       letter-spacing: 1px;
       font-size: 12px;
+
       span {
-        color: $white;
-        font-size: 14px;
+        font-size: inherit;
+      }
+    }
+
+    p + p {
+      margin-top: 5px;
+    }
+
+    a {
+      color: $dk-txt;
+      text-decoration: underline;
+
+      &:hover {
+        color: $black;
+      }
+
+      &:focus {
+        outline: 2px solid $dk-txt;
+        outline-offset: 3px;
       }
     }
   }

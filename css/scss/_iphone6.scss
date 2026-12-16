@@ -67,6 +67,7 @@ and (-webkit-min-device-pixel-ratio : 2) {
       ul {
         li {
           float: none;
+          width: 100%;
           margin: 20px auto;
           height: 210px;
           background-position: 50% 40px;
@@ -91,13 +92,6 @@ and (-webkit-min-device-pixel-ratio : 2) {
   #portfolio-panel {
     ul {
       width: 320px;
-    }
-  }
-  footer {
-    height: 100%;
-    p {
-      padding: 0 20px;
-      line-height: 24px;
     }
   }
 

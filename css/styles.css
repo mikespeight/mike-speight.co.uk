@@ -671,33 +671,52 @@ html.os-iPad #fixed-menu nav .logo {
 }
 #social-links ul {
   width: 100%;
-  text-align: center;
-  overflow: hidden;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
 }
 #social-links ul li {
-  float: left;
-  width: 20%;
+  flex: 1 1 20%;
+  min-width: 0;
 }
 #social-links ul li a {
+  display: block;
   text-decoration: none;
   text-transform: uppercase;
   font-family: OpenSans-Light;
   color: #333;
 }
+#social-links ul li a h4 {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 20px;
+  margin-bottom: 5px;
+}
 #social-links ul li a span {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 34px;
   height: 34px;
   background-color: transparent;
 }
-#social-links ul li a h4 {
-  color: #ffffff;
+#social-links ul li a span i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
-#social-links ul li a:hover span i {
+#social-links ul li a span .icon-x svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+#social-links ul li a:hover span i, #social-links ul li a:focus span i {
   color: #ffc42e;
 }
-#social-links ul li a:hover h4 {
-  color: #333333;
+#social-links ul li a:hover h4, #social-links ul li a:focus h4 {
+  color: #333;
 }
 
 #container {
@@ -712,20 +731,33 @@ html.os-iPad #fixed-menu nav .logo {
 }
 #container footer {
   background-color: #ffc42f;
-  height: 60px;
   margin-top: 30px;
+  padding: 20px;
+  color: #333333;
 }
 #container footer p {
-  line-height: 60px;
+  line-height: 1.5;
   font-family: OpenSans-Light;
-  text-transform: uppercase;
   font-weight: bold;
   letter-spacing: 1px;
   font-size: 12px;
 }
 #container footer p span {
-  color: #ffffff;
-  font-size: 14px;
+  font-size: inherit;
+}
+#container footer p + p {
+  margin-top: 5px;
+}
+#container footer a {
+  color: #333333;
+  text-decoration: underline;
+}
+#container footer a:hover {
+  color: #000000;
+}
+#container footer a:focus {
+  outline: 2px solid #333333;
+  outline-offset: 3px;
 }
 
 /* Portfolio page styles */
@@ -1491,6 +1523,7 @@ ul .button-row button:hover {
   }
   #page-wrapper #technologies #technology-panel ul li {
     float: none;
+    width: 100%;
     margin: 20px auto;
     height: 210px;
     background-position: 50% 40px;
@@ -1509,13 +1542,6 @@ ul .button-row button:hover {
   }
   #page-wrapper #portfolio-panel ul {
     width: 320px;
-  }
-  #page-wrapper footer {
-    height: 100%;
-  }
-  #page-wrapper footer p {
-    padding: 0 20px;
-    line-height: 24px;
   }
 }
 
@@ -1608,6 +1634,7 @@ ul .button-row button:hover {
   }
   #technologies #technology-panel ul li {
     float: none;
+    width: 100%;
     margin: 20px auto;
     height: 210px;
     background-position: 50% 40px;
@@ -1626,13 +1653,6 @@ ul .button-row button:hover {
   }
   #portfolio-panel ul {
     width: 320px;
-  }
-  footer {
-    height: 100%;
-  }
-  footer p {
-    padding: 0 20px;
-    line-height: 24px;
   }
 }
 /* ==========================================
