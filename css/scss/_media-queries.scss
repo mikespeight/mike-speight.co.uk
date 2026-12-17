@@ -302,7 +302,7 @@ $mq-iPhone-6p-landscape  : 736px  !default;
   }
 
   @include mobile-landscape-only {
-    width: $mq-mobile-landscape;
+    //width: $mq-mobile-landscape;
     /*#hero {
     height: 280px;
       .inner {
@@ -425,4 +425,15 @@ only screen and (min-device-pixel-ratio : 1.5) {
     line-height: 48px;
     top:30px;
   }*/
+}
+@media screen and (max-width: 667px) {
+  #hero .inner {
+    height: auto;
+    aspect-ratio: 960 / 560;
+
+    h2 {
+      font-size: 24px;
+      line-height: 36px;
+    }
+  }
 }

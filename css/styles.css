@@ -1475,7 +1475,6 @@ ul .button-row button:hover {
 }
 @media only screen and (min-width: 321px) and (max-width: 480px) {
   #page-wrapper {
-    width: 480px;
     /*#hero {
     height: 280px;
       .inner {
@@ -1584,6 +1583,16 @@ ul .button-row button:hover {
       top:30px;
     }*/
 }
+@media screen and (max-width: 667px) {
+  #hero .inner {
+    height: auto;
+    aspect-ratio: 960/560;
+  }
+  #hero .inner h2 {
+    font-size: 24px;
+    line-height: 36px;
+  }
+}
 /************************************
 *
 * Media queries for iPhone 6 and iPhone 6+
@@ -1595,19 +1604,6 @@ ul .button-row button:hover {
   }
 }
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (orientation: portrait) and (-webkit-min-device-pixel-ratio: 2) {
-  #page-wrapper {
-    width: 375px;
-  }
-  #hero {
-    height: 219px;
-  }
-  #hero .inner {
-    height: 219px;
-  }
-  #hero .inner h2 {
-    font-size: 24px;
-    line-height: 36px;
-  }
   #top-menu-bar {
     visibility: hidden;
   }
@@ -2312,11 +2308,6 @@ body.update #projectContent dd {
     left: 16px;
     right: 16px;
     bottom: 16px;
-  }
-  body.update .project-back a {
-    display: flex;
-    justify-content: center;
-    width: 100%;
   }
 }
 

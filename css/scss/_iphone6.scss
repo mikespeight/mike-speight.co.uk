@@ -21,19 +21,6 @@ and (max-device-width : 667px)
 and (orientation : portrait)
 and (-webkit-min-device-pixel-ratio : 2) {
 
-  #page-wrapper {
-    width: 375px;
-  }
-  #hero {
-    height: 219px;
-    .inner {
-      height: 219px;
-      h2 {
-        font-size: 24px;
-        line-height: 36px;
-      }
-    }
-  }
   #top-menu-bar {
     visibility: hidden;
   }
