@@ -1,5 +1,5 @@
-// Local testing complete on the 15/12/2026
 <?php
+// Local testing complete on the 15/12/2026
 
 // Enable output buffering
 ob_start();
@@ -59,6 +59,7 @@ if (!in_array($reason, $allowed_reasons[$form_source], true)) {
 // Form-specific field validation
 $common_fields = [
     'form_source',
+    'security_token',
     'enquiry_code',
     'first-name',
     'last-name',
@@ -137,6 +138,47 @@ if ($form_source === 'cv-download') {
     }
 }
 
+// Form security and timing validation
+$security_error = true;
+$minimum_completion_time = 12;
+$maximum_token_age = 3600;
+
+$security_token = $_POST['security_token'] ?? '';
+
+if (
+    is_string($security_token) &&
+    preg_match('/\A[a-f0-9]{64}\z/', $security_token)
+) {
+    if (session_start()) {
+
+        $token_data =
+            $_SESSION['form_security'][$security_token] ?? null;
+
+        if (
+            is_array($token_data) &&
+            isset($token_data['created'], $token_data['form_source']) &&
+            $token_data['form_source'] === $form_source
+        ) {
+            $elapsed_time = time() - $token_data['created'];
+
+            if (
+                $elapsed_time >= $minimum_completion_time &&
+                $elapsed_time <= $maximum_token_age
+            ) {
+                $security_error = false;
+
+                // Prevent reuse of an accepted security token
+                unset($_SESSION['form_security'][$security_token]);
+            }
+        }
+
+        session_write_close();
+    }
+}
+
+if ($security_error) {
+    http_response_code(422);
+}
 ?>
 <!doctype html>
 <html>
@@ -284,7 +326,19 @@ if ($form_source === 'cv-download') {
             }
 
             // Display validation errors
-            if ($error_message !== '') {
+            if ($security_error) {
+
+                $submission_error = true;
+
+                echo "<h3>Unable to process your request</h3>";
+                echo "<p>Unfortunately, your submission could not be processed.</p>";
+                echo "<p>Please return to the form and try again.</p>";
+
+                echo "<p><a class='backBtn' href='" . $return_page .
+                    "' onclick='if (history.length > 1) { history.back(); return false; }'>" .
+                    "Back to form</a></p>";
+
+            } elseif ($error_message !== '') {
                 $submission_error = true;
                 http_response_code(422);
 

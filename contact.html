@@ -182,6 +182,7 @@
             <p>All form fields marked with a * are required!</p>
             <form id="contactForm" name="contact-form" action="form-mail.php" method="post">
                 <input type="hidden" name="form_source" value="contact">
+                <input type="hidden" name="security_token" value="">
                 <fieldset>
                     <ul>
                         <li class="form-row hp-field" aria-hidden="true">
@@ -286,5 +287,6 @@
 		});
 	});
 </script>
+<script src="scripts/form-security.js"></script>
 </body>
 </html>

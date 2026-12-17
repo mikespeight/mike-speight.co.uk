@@ -131,6 +131,7 @@
                     <form id="cvDownloadForm" name="cv-download-form" action="form-mail.php" method="post">
                         <input type="hidden" name="reason" value="downloadCV">
                         <input type="hidden" name="form_source" value="cv-download">
+                        <input type="hidden" name="security_token" value="">
                         <fieldset>
                             <ul>
 
@@ -269,6 +270,7 @@
 		updateRoleDetails();
 	});
 </script>
+<script src="scripts/form-security.js"></script>
 </body>
 
 
