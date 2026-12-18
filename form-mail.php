@@ -17,6 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Method Not Allowed');
 }
 
+// Country blocking validation
+require_once __DIR__ . '/country-blocker.php';
+
+$visitor_ip = $_SERVER['REMOTE_ADDR'] ?? '';
+
+if (isCountryBlocked($visitor_ip)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 // Honeypot validation
 if (
     !isset($_POST['enquiry_code']) ||
